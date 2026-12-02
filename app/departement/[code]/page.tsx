@@ -16,6 +16,7 @@ import { getDepartementLocative } from '@/lib/departement-articles';
 import { seoDepartementMetadata } from '@/lib/seo';
 import { ReseauLiens } from '@/components/ReseauLiens';
 import { departementReseauKey } from '@/lib/reseau';
+import { villesDuDepartement } from '@/lib/villes';
 import {
   MapPin,
   TrendingDown,
@@ -54,6 +55,7 @@ export default async function DepartementPage({ params }: Props) {
 
   const where = getDepartementLocative(dept.code);
   const centres = getCentresByDepartement(code);
+  const villes = villesDuDepartement(dept.code);
   const allDepts = getAllDepartements();
   const sameRegionDepts = allDepts
     .filter((d) => d.regionSlug === dept.regionSlug && d.code !== dept.code)
@@ -202,6 +204,27 @@ export default async function DepartementPage({ params }: Props) {
 
           <CentreTable centres={centres} deptName={dept.name} />
         </section>
+
+        {/* Pages par ville */}
+        {villes.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-lg font-bold text-fg">Contrôle technique par ville</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {villes.map((v) => (
+                <Link
+                  key={v.slug}
+                  href={`/ville/${v.slug}`}
+                  className="card p-3 border-line bg-surface hover:border-accent/60 transition-colors flex items-center justify-between text-xs"
+                >
+                  <span className="font-bold text-fg">{v.nom}</span>
+                  <span className="text-[11px] text-muted">
+                    {v.centres.length} centres{v.prixMin !== null && ` · dès ${v.prixMin} €`}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Conseils spécifiques */}
         <section className="card p-6 border-line bg-surface space-y-4">

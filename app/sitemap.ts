@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { absoluteUrl } from '@/lib/site';
 import { getAllDepartements } from '@/lib/centres';
 import { getAllGuides } from '@/lib/guides';
+import { toutesLesVilles } from '@/lib/villes';
 
 export const dynamic = 'force-static';
 
@@ -22,6 +23,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
     changeFrequency: 'monthly',
     priority: 0.7,
+  }));
+
+  const villeRoutes: MetadataRoute.Sitemap = toutesLesVilles().map((ville) => ({
+    url: absoluteUrl(`/ville/${ville.slug}`),
+    lastModified,
+    changeFrequency: 'weekly',
+    priority: 0.6,
   }));
 
   const legalRoutes: MetadataRoute.Sitemap = [
@@ -53,6 +61,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     ...deptRoutes,
+    ...villeRoutes,
     ...guideRoutes,
     ...legalRoutes,
   ];

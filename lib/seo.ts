@@ -3,6 +3,7 @@ import { getDepartementLocative } from './departement-articles';
 import { absoluteUrl, BASE_PATH, SITE_NAME, SITE_ORIGIN } from './site';
 import type { DepartementInfo } from './centres';
 import type { GuideArticle } from './guides';
+import type { VilleCt } from './villes';
 
 /** Longitud máxima admitida del título completo (con marca). */
 export const SEO_TITLE_MAX_LENGTH = 65;
@@ -30,10 +31,10 @@ export function seoBrandedTitle(core: string): string {
  * Elige entre plantillas ordenadas de más a menos rica: la primera cuyo título completo cabe
  * en el objetivo; si ninguna, la primera que cabe en el máximo. Nunca trunca.
  */
-export function seoPickTitle(candidates: readonly string[]): string {
+export function seoPickTitle(candidates: readonly string[], longueurCible: number = SEO_TITLE_TARGET_LENGTH): string {
   const branded = candidates.map(seoBrandedTitle);
   const chosen =
-    branded.find((title) => title.length <= SEO_TITLE_TARGET_LENGTH) ??
+    branded.find((title) => title.length <= longueurCible) ??
     branded.find((title) => title.length <= SEO_TITLE_MAX_LENGTH);
   if (chosen === undefined) {
     throw new Error(`Aucun titre ne tient en ${SEO_TITLE_MAX_LENGTH} caractères : ${candidates.join(' / ')}`);
@@ -137,4 +138,38 @@ export function seoDepartementMetadata(dept: DepartementInfo): Metadata {
 
 export function seoGuideMetadata(guide: GuideArticle): Metadata {
   return seoPageMetadata(seoGuideTitle(guide), seoGuideDescription(guide), `/guide/${guide.slug}`);
+}
+
+export function seoVilleTitle(ville: VilleCt): string {
+  const base = `Contrôle technique à ${ville.nom} (${ville.dep})`;
+  const withPrice =
+    ville.prixMin === null ? [] : [`${base} : dès ${ville.prixMin} €`, `${base} : prix dès ${ville.prixMin} €`];
+  // Les noms de ville sont longs : on accepte jusqu'au maximum pour garder le prix dans le titre.
+  return seoPickTitle([...withPrice, `${base} : prix`, base], SEO_TITLE_MAX_LENGTH);
+}
+
+function seoVillePriceRange(ville: VilleCt): string | null {
+  const min = ville.prixMin;
+  if (min === null) return null;
+  const max = Math.max(min, ...ville.centres.map((centre) => centre.prices.essence ?? min));
+  return min === max ? `${min} €` : `de ${min} à ${max} €`;
+}
+
+export function seoVilleDescription(ville: VilleCt): string {
+  const count = ville.centres.length;
+  const range = seoVillePriceRange(ville);
+  const prices = range === null ? 'prix déclarés par les centres' : `prix essence ${range}`;
+  const returnVisit = ville.contreVisiteMoyen === null ? '' : `, contre-visite ${ville.contreVisiteMoyen} € en moyenne`;
+  const where = `à ${ville.nom} (${ville.dep})`;
+  return seoPickDescription([
+    `Comparez ${count} centres de contrôle technique ${where} : ${prices}${returnVisit}, adresses et téléphones.`,
+    `${count} centres de contrôle technique ${where} comparés : ${prices}${returnVisit}, adresses et téléphones.`,
+    `${count} centres de contrôle technique ${where} : ${prices}${returnVisit}. Comparez adresses et tarifs déclarés.`,
+    `Contrôle technique ${where} : ${count} centres agréés comparés, ${prices}${returnVisit}. Adresses, téléphones et tarifs déclarés.`,
+    `Contrôle technique ${where} : ${count} centres comparés, ${prices}${returnVisit}.`
+  ]);
+}
+
+export function seoVilleMetadata(ville: VilleCt): Metadata {
+  return seoPageMetadata(seoVilleTitle(ville), seoVilleDescription(ville), `/ville/${ville.slug}`);
 }

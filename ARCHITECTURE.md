@@ -6,7 +6,7 @@ Ce document décrit les évolutions conçues à partir du 2 décembre 2026. Le r
 
 ### 1.1 Objectif et périmètre
 
-Search Console montre des recherches locales (« contrôle technique pas cher autour de moi », « contrôle technique {ville} ») que les pages départementales captent mal. On ajoute une page par ville **qui a au moins 3 centres** (531 villes avec les données actuelles), construite uniquement à partir des données déjà présentes dans `data/centres/<dep>.json`.
+Search Console montre des recherches locales (« contrôle technique pas cher autour de moi », « contrôle technique {ville} ») que les pages départementales captent mal. On ajoute une page par ville **qui a au moins 3 centres** (538 villes avec les données actuelles, après regroupement des variantes d’écriture), construite uniquement à partir des données déjà présentes dans `data/centres/<dep>.json`.
 
 Hors périmètre : une page par centre, la géolocalisation, de nouvelles données, l’affiliation.
 
@@ -58,6 +58,6 @@ Moyennes arrondies à l’euro ; un prix `null` est ignoré ; si aucun prix, `nu
 
 ### 1.7 Critères d’acceptation
 
-- Tests de `lib/villes.ts` sur les vraies données : 531 villes environ (le nombre exact est imprimé, pas figé), slugs uniques, aucune ville avec moins de 3 centres, `la-roche-sur-yon-85` existe avec 6 centres, tri des centres, moyennes ignorant les `null`, `villesVoisines` sans la ville elle-même et du même département.
+- Tests de `lib/villes.ts` sur les vraies données : environ 538 villes (le nombre exact est imprimé, pas figé), slugs uniques, aucune ville avec moins de 3 centres, `la-roche-sur-yon-85` existe avec 6 centres, tri des centres, moyennes ignorant les `null`, `villesVoisines` sans la ville elle-même et du même département.
 - Tests SEO : titres ≤ 65 et descriptions 120–160 uniques pour toutes les villes.
 - `npm test` et `npx tsc --noEmit -p .` verts.
