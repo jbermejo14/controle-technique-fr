@@ -14,6 +14,8 @@ import { AdSlot } from '@/components/AdSlot';
 import { absoluteUrl } from '@/lib/site';
 import { getDepartementLocative } from '@/lib/departement-articles';
 import { seoDepartementMetadata } from '@/lib/seo';
+import { ReseauLiens } from '@/components/ReseauLiens';
+import { departementReseauKey } from '@/lib/reseau';
 import {
   MapPin,
   TrendingDown,
@@ -222,6 +224,9 @@ export default async function DepartementPage({ params }: Props) {
 
         {/* Publicité 2 */}
         <AdSlot />
+
+        {/* Autres outils Ododex pour ce département */}
+        <ReseauLiens cle={departementReseauKey(dept.code)} />
 
         {/* Départements de la même région */}
         {sameRegionDepts.length > 0 && (
