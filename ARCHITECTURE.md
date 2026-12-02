@@ -13,7 +13,7 @@ Hors périmètre : une page par centre, la géolocalisation, de nouvelles donné
 ### 1.2 Routes
 
 - `/fr/controle-technique/ville/<slug>` avec `slug` = `<ville normalisée>-<dep>` (ex. `la-roche-sur-yon-85`, `ajaccio-2a`). Normalisation : minuscules, sans accents, apostrophes et espaces → `-`, tirets multiples réduits. Statique, `dynamicParams = false`.
-- Une ville est identifiée par le couple (`dep`, `ville` exacte du fichier). Deux villes de départements différents ne peuvent pas collisionner grâce au suffixe ; un doublon de slug est une erreur de compilation (test).
+- Une ville est identifiée par le couple (`dep`, `slug` de son nom) : les variantes d’écriture du même nom dans les données (« Aix-en-Provence » / « AIX-EN-PROVENCE », apostrophe droite ou typographique) sont regroupées (décision du 2/12/2026). Nom affiché : la variante la plus fréquente ; à égalité, celle qui n’est pas en capitales. Deux villes de départements différents ne peuvent pas collisionner grâce au suffixe ; un doublon de slug est une erreur de compilation (test).
 
 ### 1.3 Module `lib/villes.ts` (fonctions pures, testées)
 
